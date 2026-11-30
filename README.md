@@ -21,6 +21,12 @@ It attaches to Explorer's live XAML visual tree via `InitializeXamlDiagnosticsEx
 2. Create a new mod and paste the contents of [`task-desktop-view-styler.wh.cpp`](task-desktop-view-styler.wh.cpp), or install it from the Windhawk marketplace once published.
 3. Compile and enable.
 
+## Already using Windows 11 Taskbar Styler?
+
+Explorer supports **one** XAML Diagnostics consumer per process, and *Windows 11 Taskbar Styler* / *Windows 11 File Explorer Styler* are consumers too. When either is loaded, this mod stands down (it logs why and does nothing) rather than stealing the connection and breaking your taskbar.
+
+In that setup, style Task View through Taskbar Styler instead: add the rules from [`theme-submission/CleanTaskView/styles.yaml`](theme-submission/CleanTaskView/styles.yaml) to its **Control styles**. They give the same look. To force this mod to take over anyway, enable **Attach even if another XAML styler is running**; the other styler then stops receiving updates.
+
 ## Tuning for your Windows build
 
 The XAML element class names inside Task View change between Windows builds, so the target lists are configurable:
@@ -31,16 +37,21 @@ The XAML element class names inside Task View change between Windows builds, so 
 4. Add a distinctive substring of the element you want to style to the relevant list (matching is case‑insensitive and checks both the type and the x:Name).
 5. Turn diagnostics **off** for daily use.
 
+By default only elements inside the Task View / Alt+Tab switcher (`WindowsInternal.ComposableShell.Experiences.Switcher.*` and their descendants) are matched, so generic targets like `BackgroundBorder` never touch the taskbar or File Explorer. Turn off **Only style Task View / Alt+Tab** to match everywhere in Explorer.
+
 ### Known element names (Windows 11 build 26200)
+
+`Switcher.` below is short for `WindowsInternal.ComposableShell.Experiences.Switcher.` (use the full name in Taskbar Styler selectors).
 
 | Element | Role |
 |---|---|
-| `Border` `VirtualDesktopBarBackground` | desktops‑bar backplate (clear to make transparent) |
-| `SwitchItemListViewItem` | an open‑window card |
-| `Border` `BackgroundBorder` | a window card's hover/selection backplate |
-| `VirtualDesktopThumbnailButton` | a desktop card |
-| `ListViewItemPresenter` `Root` | a desktop card's hover/selection backplate |
-| `Border` `ThumbnailBorderHighlight` | highlight ring around a thumbnail |
+| `Border#VirtualDesktopBarBackground` | desktops‑bar backplate (clear to make transparent) |
+| `Switcher.SwitchItemListViewItem` | an open‑window card |
+| `Switcher.SwitchItemListViewItem > Grid#Root > Border#BackgroundBorder` | a window card's hover/selection backplate |
+| `Switcher.VirtualDesktopThumbnailButton` | a desktop card |
+| `Switcher.VirtualDesktopElementThemed > Grid#MainGrid > Border#MainBorder` / `#BorderHighlight` | a desktop card's backplate / highlight |
+| `Windows.UI.Xaml.Controls.Primitives.ListViewItemPresenter#Root` | a desktop card's list‑item hover/selection backplate |
+| `Border#ThumbnailBorderHighlight` | highlight ring around a thumbnail |
 
 ## Limitations
 
