@@ -459,7 +459,7 @@ public:
         // Advising from the calling thread can hang in Advising::RunOnUIThread
         // (same workaround as the official stylers): do it from a new thread.
         AddRef();
-        HANDLE t = CreateThread(nullptr, 0, [](LPVOID p) -> DWORD {
+        HANDLE t = CreateThread(nullptr, 0, [](LPVOID p) WINAPI -> DWORD {
             auto* w = static_cast<VisualTreeWatcher*>(p);
             if (!g_unloading && w->m_vts) {
                 HRESULT hr = w->m_vts->AdviseVisualTreeChange(
@@ -715,7 +715,7 @@ static void InjectViaExistingHostWindow() {
     if (tid == GetCurrentThreadId()) { InjectTAP(); return; }
 
     static const UINT msg = RegisterWindowMessageW(L"Windhawk_RunFromWindowThread_" WH_MOD_ID);
-    HHOOK hook = SetWindowsHookExW(WH_CALLWNDPROC, [](int code, WPARAM wp, LPARAM lp) -> LRESULT {
+    HHOOK hook = SetWindowsHookExW(WH_CALLWNDPROC, [](int code, WPARAM wp, LPARAM lp) CALLBACK -> LRESULT {
         if (code == HC_ACTION && ((const CWPSTRUCT*)lp)->message == msg) InjectTAP();
         return CallNextHookEx(nullptr, code, wp, lp);
     }, nullptr, tid);
